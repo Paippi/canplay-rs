@@ -7,6 +7,8 @@
 //!   preferred subtitle track (embedded or an external sidecar file).
 //! - [`sidecar`]: recognise external subtitle files such as `Movie.en.srt` or `Movie.eng.forced.ass`.
 //! - [`lang`]: normalise language codes (`en`, `eng`, `en-US` are all English).
+//! - [`profile`]: describe what a playback device can handle (containers, codecs, levels,
+//!   resolution and frame-rate limits, subtitle support).
 //!
 //! The selection logic is pure: it works on a [`Probe`] value and never touches the file,
 //! so it can be tested against saved ffprobe output.
@@ -31,6 +33,7 @@
 
 pub mod lang;
 pub mod probe;
+pub mod profile;
 pub mod select;
 pub mod sidecar;
 
