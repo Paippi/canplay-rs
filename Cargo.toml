@@ -7,6 +7,7 @@ description = "Probe video files and pick the right audio and subtitle tracks fo
 license = "MIT OR Apache-2.0"
 keywords = ["video", "ffprobe", "subtitles", "media", "transcode"]
 categories = ["multimedia::video", "multimedia::encoding"]
+exclude = ["tests/media/"]
 
 [features]
 default = ["ffprobe"]

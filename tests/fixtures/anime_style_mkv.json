@@ -312,7 +312,7 @@
         }
     ],
     "format": {
-        "filename": "movie.mkv",
+        "filename": "/home/claude/canplay/tests/media/movie.mkv",
         "nb_streams": 7,
         "nb_programs": 0,
         "format_name": "matroska,webm",
