@@ -21,7 +21,7 @@ printf '1\n00:00:00,500 --> 00:00:01,500\nHello\n' > "$TMP/sub.srt"
 
 # movie.mkv: a release with a misleading track setup
 #   #0 HEVC 10-bit 1920x800 24 fps
-#   #1 audio fin 5.1  "Suomi dub"  flagged default   <- the dub
+#   #1 audio fin 5.1  "Finnish Dub"  flagged default   <- the dub
 #   #2 audio jpn stereo                              <- the original
 #   #3 sub eng  "English Forced"  flagged forced
 #   #4 sub eng  "English SDH"     flagged hearing_impaired
@@ -36,7 +36,7 @@ ffmpeg -v error -y \
   -map 0 -map 1 -map 2 -map 3 -map 4 -map 5 -map 6 \
   -c:v libx265 -x265-params log-level=error -pix_fmt yuv420p10le \
   -c:a aac -ac:a:0 6 -c:s srt \
-  -metadata:s:a:0 language=fin -metadata:s:a:0 title="Suomi dub" -disposition:a:0 default \
+  -metadata:s:a:0 language=fin -metadata:s:a:0 title="Finnish Dub" -disposition:a:0 default \
   -metadata:s:a:1 language=jpn -disposition:a:1 0 \
   -metadata:s:s:0 language=eng -metadata:s:s:0 title="English Forced" -disposition:s:0 forced \
   -metadata:s:s:1 language=eng -metadata:s:s:1 title="English SDH" -disposition:s:1 hearing_impaired \

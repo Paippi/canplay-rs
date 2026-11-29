@@ -479,6 +479,37 @@ mod tests {
     }
 
     #[test]
+    fn dub_and_extra_titles() {
+        let audio = |title: &str| Stream {
+            kind: StreamKind::Audio,
+            tags: crate::Tags([("title".to_owned(), title.to_owned())].into()),
+            ..Default::default()
+        };
+        for t in [
+            "Finnish Dub",
+            "Dubbed",
+            "Suomi (dubattu)",
+            "dubbaus",
+            "Director's Commentary",
+            "Audio Description",
+            "English AD",
+        ] {
+            assert!(is_audio_extra(&audio(t)), "{t:?} should count as an extra");
+        }
+        for t in [
+            "Finnish",
+            "English 5.1",
+            "Japanese (original)",
+            "Adventure Mix",
+        ] {
+            assert!(
+                !is_audio_extra(&audio(t)),
+                "{t:?} should not count as an extra"
+            );
+        }
+    }
+
+    #[test]
     fn original_flag_wins() {
         let p = probe(
             r#"{"index":0,"codec_type":"audio","disposition":{"default":1}},

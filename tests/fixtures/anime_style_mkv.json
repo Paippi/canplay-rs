@@ -96,7 +96,7 @@
             },
             "tags": {
                 "language": "fin",
-                "title": "Suomi dub",
+                "title": "Finnish Dub",
                 "ENCODER": "Lavc60.31.102 aac",
                 "DURATION": "00:00:02.023000000"
             }
@@ -319,8 +319,8 @@
         "format_long_name": "Matroska / WebM",
         "start_time": "-0.023000",
         "duration": "2.023000",
-        "size": "88249",
-        "bit_rate": "348982",
+        "size": "88251",
+        "bit_rate": "348990",
         "probe_score": 100,
         "tags": {
             "ENCODER": "Lavf60.16.100"
