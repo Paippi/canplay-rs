@@ -12,24 +12,32 @@
 //! 5. the first track at all.
 //!
 //! **Subtitles**, for each language in [`SelectOptions::subtitle_languages`] in order:
-//! full subtitles beat SDH, which beat forced-only. Within the same variant, an external
-//! sidecar file beats an embedded track (configurable). Embedded tracks whose codec can't
-//! be rendered (e.g. closed captions inside the video stream) are skipped.
+//! the variant order in [`SelectOptions::subtitle_variants`] decides (default: full,
+//! then SDH, then forced-only). Within the same variant, an external sidecar file beats
+//! an embedded track (configurable). Embedded tracks whose codec can't be rendered
+//! (e.g. closed captions inside the video stream) are skipped.
 
 use crate::lang;
 use crate::probe::{Probe, Stream, StreamKind};
 use crate::sidecar::Sidecar;
 use std::fmt;
 
-/// Subtitle content type, in order of preference.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+/// What a subtitle track contains.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SubtitleVariant {
-    /// All dialogue, nothing else.
+    /// All spoken dialogue (and usually signs and on-screen text), no sound descriptions.
     Full,
-    /// All dialogue plus sound descriptions ("[door slams]").
+    /// Subtitles for the deaf and hard of hearing: all dialogue plus non-speech
+    /// information such as "[door slams]", "(laughing)", speaker names and song lyrics.
     Sdh,
-    /// Only foreign-language parts, signs and on-screen text.
+    /// Only the parts a viewer who understands the main language still needs:
+    /// foreign-language dialogue, signs and on-screen text.
     Forced,
+}
+
+impl SubtitleVariant {
+    /// The default preference order: full, then SDH, then forced-only.
+    pub const DEFAULT_ORDER: [SubtitleVariant; 3] = [Self::Full, Self::Sdh, Self::Forced];
 }
 
 /// How a subtitle track is stored, which decides how it can be burned in.
@@ -84,10 +92,12 @@ pub struct SelectOptions {
     pub subtitle_languages: Vec<String>,
     pub audio: AudioPreference,
     pub subtitle: SubtitlePreference,
+    /// Acceptable subtitle variants, most preferred first. Variants left out are never
+    /// picked automatically, e.g. `[Sdh, Full]` prefers SDH and never uses forced-only.
+    /// Default: [`SubtitleVariant::DEFAULT_ORDER`].
+    pub subtitle_variants: Vec<SubtitleVariant>,
     /// Prefer a sidecar file over an embedded track of the same variant. Default: true.
     pub prefer_external_subtitles: bool,
-    /// Accept forced-only subtitles when nothing else exists. Default: true.
-    pub allow_forced_only: bool,
 }
 
 impl Default for SelectOptions {
@@ -96,8 +106,8 @@ impl Default for SelectOptions {
             subtitle_languages: Vec::new(),
             audio: AudioPreference::Original,
             subtitle: SubtitlePreference::Auto,
+            subtitle_variants: SubtitleVariant::DEFAULT_ORDER.to_vec(),
             prefer_external_subtitles: true,
-            allow_forced_only: true,
         }
     }
 }
@@ -316,12 +326,14 @@ fn select_subtitle(
             .filter(|c| lang::same(&c.language, wanted))
             .map(|c| (c.variant, true, external_pick(c, reason)));
 
-        // Sort key: variant first, then external-vs-embedded preference. `min_by_key` keeps
-        // the first of equal candidates, so file order breaks the remaining ties.
+        // Sort key: position in the variant order (unlisted variants are dropped), then
+        // external-vs-embedded preference. `min_by_key` keeps the first of equal
+        // candidates, so file order breaks the remaining ties.
+        let rank = |v: &SubtitleVariant| opts.subtitle_variants.iter().position(|o| o == v);
         let best = embedded
             .chain(external)
-            .filter(|(v, _, _)| opts.allow_forced_only || *v != SubtitleVariant::Forced)
-            .min_by_key(|(v, ext, _)| (*v, *ext != opts.prefer_external_subtitles))
+            .filter_map(|(v, ext, p)| Some((rank(&v)?, ext, p)))
+            .min_by_key(|(r, ext, _)| (*r, *ext != opts.prefer_external_subtitles))
             .map(|(_, _, p)| p);
 
         if best.is_some() {
@@ -598,15 +610,37 @@ mod tests {
             SubtitleVariant::Forced
         );
 
-        // ...unless forbidden; then the next language is tried
+        // ...unless forced is left out; then the next language is tried
         let opts = SelectOptions {
             subtitle_languages: vec!["en".into(), "fi".into()],
-            allow_forced_only: false,
+            subtitle_variants: vec![SubtitleVariant::Full, SubtitleVariant::Sdh],
             ..Default::default()
         };
         let s = select(&p, &[], &opts).subtitle.unwrap();
         assert_eq!(s.language.as_deref(), Some("fin"));
         assert_eq!(s.reason, SubtitleReason::PreferredLanguage { rank: 1 });
+    }
+
+    #[test]
+    fn sdh_preferred_when_asked() {
+        let p = probe(
+            r#"{"index":0,"codec_type":"subtitle","codec_name":"subrip","tags":{"language":"eng"}},
+               {"index":1,"codec_type":"subtitle","codec_name":"subrip","tags":{"language":"eng","title":"SDH"}}"#,
+        );
+        assert_eq!(
+            select(&p, &[], &eng()).subtitle.unwrap().variant,
+            SubtitleVariant::Full
+        );
+
+        let sdh_first = SelectOptions {
+            subtitle_variants: vec![SubtitleVariant::Sdh, SubtitleVariant::Full],
+            ..eng()
+        };
+        let s = select(&p, &[], &sdh_first).subtitle.unwrap();
+        assert!(matches!(
+            s.source,
+            SubtitleSource::Embedded { index: 1, .. }
+        ));
     }
 
     #[test]
