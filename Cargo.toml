@@ -1,0 +1,19 @@
+[package]
+name = "canplay"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Probe video files and pick the right audio and subtitle tracks for playback on a target device"
+license = "MIT OR Apache-2.0"
+keywords = ["video", "ffprobe", "subtitles", "media", "transcode"]
+categories = ["multimedia::video", "multimedia::encoding"]
+
+[features]
+default = ["ffprobe"]
+# Run the ffprobe binary (std::process). Disable to use only the pure parsing/selection logic.
+ffprobe = []
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"

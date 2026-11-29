@@ -1,0 +1,88 @@
+//! Probe a file and show which tracks canplay would use.
+//!
+//!   cargo run --example inspect -- Movie.mkv [subtitle languages, default: en]
+
+use canplay::*;
+use std::path::Path;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut args = std::env::args().skip(1);
+    let path = args.next().ok_or("usage: inspect <video> [languages...]")?;
+    let mut languages: Vec<String> = args.collect();
+    if languages.is_empty() {
+        languages.push("en".into());
+    }
+
+    let probe = Probe::run(&path)?;
+
+    // Sidecars live next to the video
+    let path = Path::new(&path);
+    let name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or("bad file name")?;
+    let dir = path
+        .parent()
+        .filter(|d| !d.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let siblings: Vec<String> = std::fs::read_dir(dir)?
+        .filter_map(|e| e.ok()?.file_name().into_string().ok())
+        .collect();
+    let sidecars = find_sidecars(name, siblings.iter().map(String::as_str));
+
+    for s in &probe.streams {
+        println!(
+            "#{:<2} {:<9} {:<18} {:<4} {}",
+            s.index,
+            format!("{:?}", s.kind).to_lowercase(),
+            s.codec_name.as_deref().unwrap_or("-"),
+            s.language().unwrap_or("-"),
+            s.title().unwrap_or(""),
+        );
+    }
+    for c in &sidecars {
+        println!(
+            "ext {:<9} {:<18} {:<4} {}",
+            "subtitle", c.format, c.language, c.file_name
+        );
+    }
+
+    let opts = SelectOptions {
+        subtitle_languages: languages,
+        ..Default::default()
+    };
+    let sel = select(&probe, &sidecars, &opts);
+    println!();
+    match &sel.video {
+        Some(v) => println!("video:    #{} ({})", v.index, v.reason),
+        None => println!("video:    none"),
+    }
+    match &sel.audio {
+        Some(a) => println!(
+            "audio:    #{} {} ({})",
+            a.index,
+            a.language.as_deref().unwrap_or("und"),
+            a.reason
+        ),
+        None => println!("audio:    none"),
+    }
+    match &sel.subtitle {
+        Some(s) => {
+            let src = match &s.source {
+                SubtitleSource::Embedded { index, .. } => format!("#{index}"),
+                SubtitleSource::External { file_name, .. } => file_name.clone(),
+            };
+            println!(
+                "subtitle: {src} {} {} ({})",
+                s.language.as_deref().unwrap_or("und"),
+                s.variant,
+                s.reason
+            );
+        }
+        None => println!("subtitle: none"),
+    }
+    for n in &sel.notes {
+        println!("note:     {n}");
+    }
+    Ok(())
+}
