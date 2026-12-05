@@ -21,3 +21,4 @@ free number, and add it to the list below.
 | [0009](0009-device-profiles-describe-capabilities-only.md) | Device profiles describe capabilities only | Accepted |
 | [0010](0010-compatibility-check-verdicts.md) | Compatibility check: verdicts, actions and player assumptions | Accepted |
 | [0011](0011-device-catalog.md) | Built-in device catalog: curated entries for a device and its player | Accepted |
+| [0012](0012-verify-profiles-with-generated-clips.md) | Verify device profiles with clips generated from the profile | Accepted |

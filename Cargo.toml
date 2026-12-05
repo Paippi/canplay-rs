@@ -28,3 +28,7 @@ toml = "0.9"
 [[example]]
 name = "inspect"
 required-features = ["ffprobe", "catalog"]
+
+[[example]]
+name = "make-clips"
+required-features = ["ffprobe", "catalog"]
