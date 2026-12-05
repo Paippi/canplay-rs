@@ -19,3 +19,4 @@ free number, and add it to the list below.
 | [0007](0007-normalise-language-codes.md) | Normalise language codes to ISO 639-2/T | Accepted |
 | [0008](0008-generated-sample-media.md) | Generate sample media with a script instead of committing it | Accepted |
 | [0009](0009-device-profiles-describe-capabilities-only.md) | Device profiles describe capabilities only | Accepted |
+| [0010](0010-compatibility-check-verdicts.md) | Compatibility check: verdicts, actions and player assumptions | Accepted |
