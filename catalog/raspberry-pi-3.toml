@@ -1,0 +1,80 @@
+# Raspberry Pi 3 (Model B, B+, A+; also Compute Module 3) running Kodi 19 or newer,
+# e.g. LibreELEC 10+ or Kodi on Raspberry Pi OS.
+#
+# Entries are conservative: a limit is listed only as high as the sources support.
+# Override single values in your own profile if your setup is known to handle more.
+
+id = "raspberry-pi-3"
+name = "Raspberry Pi 3"
+player = "Kodi 19+ (LibreELEC 10+, Raspberry Pi OS)"
+sources = [
+  # BCM2837 / VideoCore IV: hardware H.264 High profile decode up to 1080p30
+  "https://www.cnx-software.com/2016/02/29/raspberry-pi-3-board-is-powered-by-broadcom-bcm2827-cortex-a53-processor-sells-for-35/",
+  # bcm2835-codec V4L2 driver: H.264 decode incl. levels 4.1 and 4.2; MPEG-4, H.263, VP8 decode;
+  # MPEG-2 and VC-1 only with a purchased licence
+  "https://lore.kernel.org/linux-media/20240303152635.2762696-14-maarten@rmail.be/",
+  # No hardware HEVC; software HEVC on Pi 3 is poor since Kodi 19 / LibreELEC 10
+  "https://wiki.libreelec.tv/hardware/raspberry-pi",
+]
+notes = """
+HEVC is left out: the Pi 3 has no HEVC hardware, and since Kodi 19 software decoding \
+handles only low-bitrate 1080p at best. MPEG-2 and VC-1 need a codec licence and are \
+left out; add them in your own profile if your Pi has one. Audio is decoded in software \
+by Kodi (or passed through over HDMI), so common audio codecs are listed without \
+channel limits; Kodi downmixes to the output. The audio list reflects Kodi's FFmpeg-based \
+software decoding rather than a separate source. 720p60 is listed because it needs less \
+decoding throughput than 1080p30.
+"""
+
+[profile]
+name = "Raspberry Pi 3"
+containers = ["mp4", "mkv", "mpegts", "avi"]
+
+[[profile.video]]
+codec = "h264"
+profiles = ["Constrained Baseline", "Baseline", "Main", "High"]
+max_level = "4.2"
+max_bit_depth = 8
+modes = [
+  { max_width = 1920, max_height = 1080, max_fps = 30 },
+  { max_width = 1280, max_height = 720, max_fps = 60 },
+]
+
+[[profile.video]]
+codec = "mpeg4"
+max_bit_depth = 8
+modes = [{ max_width = 1920, max_height = 1080, max_fps = 30 }]
+
+[[profile.audio]]
+codec = "aac"
+
+[[profile.audio]]
+codec = "mp3"
+
+[[profile.audio]]
+codec = "mp2"
+
+[[profile.audio]]
+codec = "ac3"
+
+[[profile.audio]]
+codec = "eac3"
+
+[[profile.audio]]
+codec = "dts"
+
+[[profile.audio]]
+codec = "flac"
+
+[[profile.audio]]
+codec = "opus"
+
+[[profile.audio]]
+codec = "vorbis"
+
+[[profile.audio]]
+codec = "pcm"
+
+[profile.subtitles]
+# Formats Kodi shows as selectable tracks
+soft = ["subrip", "ass", "mov_text", "pgs", "dvdsub"]
