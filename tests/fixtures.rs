@@ -3,6 +3,7 @@
 //! To add a case, save the probe of a tricky file:
 //!   ffprobe -v error -show_format -show_streams -of json file.mkv > tests/fixtures/name.json
 
+use canplay::profile::DeviceProfile;
 use canplay::*;
 
 fn fixture(name: &str) -> Probe {
@@ -49,4 +50,53 @@ fn dubbed_mkv_with_many_subtitles() {
         }
     ));
     assert!(s.notes.is_empty());
+}
+
+/// The same file checked against a Raspberry Pi 3-like profile without soft subtitles.
+#[test]
+fn dubbed_mkv_on_pi3() {
+    let p = fixture("anime_style_mkv");
+    let device: DeviceProfile = toml::from_str(
+        r#"
+        containers = ["mp4", "mkv"]
+        [[video]]
+        codec = "h264"
+        max_level = "4.1"
+        max_bit_depth = 8
+        modes = [{ max_width = 1920, max_height = 1080, max_fps = 30 }]
+        [[audio]]
+        codec = "aac"
+        max_channels = 6
+        "#,
+    )
+    .unwrap();
+    let opts = SelectOptions {
+        subtitle_languages: vec!["en".into()],
+        ..Default::default()
+    };
+    let r = check(
+        &p,
+        &select(&p, &[], &opts),
+        &device,
+        &CheckOptions::default(),
+    );
+
+    assert_eq!(r.verdict, Verdict::Transcode);
+    assert_eq!(
+        (r.video, r.audio, r.subtitle),
+        (
+            StreamAction::Transcode,
+            StreamAction::Copy,
+            SubtitleAction::Burn
+        )
+    );
+    let problems: Vec<_> = r.issues.iter().map(|i| i.problem.to_string()).collect();
+    assert_eq!(
+        problems,
+        [
+            "video codec hevc is not supported",
+            "player would play audio #1 instead of #2",
+            "subtitles must be burned in (no soft subtitle support)",
+        ]
+    );
 }

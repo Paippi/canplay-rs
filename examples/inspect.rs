@@ -1,14 +1,27 @@
-//! Probe a file and show which tracks canplay would use.
+//! Probe a file, show which tracks canplay would use and, with a device profile,
+//! whether the device can play it as it is.
 //!
-//!   cargo run --example inspect -- Movie.mkv [subtitle languages, default: en]
+//!   cargo run --example inspect -- Movie.mkv [--device device.toml] [languages, default: en]
 
+use canplay::profile::DeviceProfile;
 use canplay::*;
 use std::path::Path;
 
+const USAGE: &str = "usage: inspect <video> [--device device.toml] [languages...]";
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
-    let path = args.next().ok_or("usage: inspect <video> [languages...]")?;
-    let mut languages: Vec<String> = args.collect();
+    let path = args.next().ok_or(USAGE)?;
+    let mut device: Option<DeviceProfile> = None;
+    let mut languages: Vec<String> = Vec::new();
+    while let Some(arg) = args.next() {
+        if arg == "--device" {
+            let file = args.next().ok_or(USAGE)?;
+            device = Some(toml::from_str(&std::fs::read_to_string(&file)?)?);
+        } else {
+            languages.push(arg);
+        }
+    }
     if languages.is_empty() {
         languages.push("en".into());
     }
@@ -83,6 +96,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     for n in &sel.notes {
         println!("note:     {n}");
+    }
+
+    if let Some(device) = device {
+        let r = check(&probe, &sel, &device, &CheckOptions::default());
+        let name = device.name.as_deref().unwrap_or("device");
+        println!("\n{name}: {}", r.verdict);
+        println!(
+            "  video {:?}, audio {:?}, subtitles {:?}",
+            r.video, r.audio, r.subtitle
+        );
+        for i in &r.issues {
+            println!("  - {i}");
+        }
+        for n in &r.notes {
+            println!("  note: {n}");
+        }
     }
     Ok(())
 }

@@ -7,6 +7,9 @@
 //!   preferred subtitle track (embedded or an external sidecar file).
 //! - [`sidecar`]: recognise external subtitle files such as `Movie.en.srt` or `Movie.eng.forced.ass`.
 //! - [`lang`]: normalise language codes (`en`, `eng`, `en-US` are all English).
+//! - [`check`]: can a device play the file as it is? Compatible, remux or transcode, with reasons.
+//! - [`profile`]: describe what a playback device can handle (containers, codecs, levels,
+//!   resolution and frame-rate limits, subtitle support).
 //!
 //! The selection logic is pure: it works on a [`Probe`] value and never touches the file,
 //! so it can be tested against saved ffprobe output.
@@ -29,13 +32,16 @@
 //! # fn main() {}
 //! ```
 
+pub mod check;
 pub mod lang;
 pub mod probe;
+pub mod profile;
 pub mod select;
 pub mod sidecar;
 
 mod de;
 
+pub use check::{CheckOptions, Report, StreamAction, SubtitleAction, Verdict, check};
 pub use probe::{Disposition, Error, Format, Probe, Rational, Stream, StreamKind, Tags};
 pub use select::{
     AudioPick, AudioPreference, AudioReason, SelectOptions, Selection, SubtitleKind, SubtitlePick,
