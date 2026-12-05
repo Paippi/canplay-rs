@@ -10,14 +10,21 @@ categories = ["multimedia::video", "multimedia::encoding"]
 exclude = ["tests/media/"]
 
 [features]
-default = ["ffprobe"]
+default = ["ffprobe", "catalog"]
 # Run the ffprobe binary (std::process). Disable to use only the pure parsing/selection logic.
 ffprobe = []
+# Built-in device profiles (catalog/*.toml), e.g. "raspberry-pi-3".
+catalog = ["dep:toml"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
+toml = { version = "0.9", optional = true }
 
 [dev-dependencies]
 toml = "0.9"
+
+[[example]]
+name = "inspect"
+required-features = ["ffprobe", "catalog"]

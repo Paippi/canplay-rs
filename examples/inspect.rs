@@ -1,13 +1,15 @@
 //! Probe a file, show which tracks canplay would use and, with a device profile,
 //! whether the device can play it as it is.
 //!
-//!   cargo run --example inspect -- Movie.mkv [--device device.toml] [languages, default: en]
+//!   cargo run --example inspect -- Movie.mkv [--device <id or file.toml>] [languages, default: en]
+//!
+//! `--device` takes a catalog id (`raspberry-pi-3`) or a profile file.
 
 use canplay::profile::DeviceProfile;
 use canplay::*;
 use std::path::Path;
 
-const USAGE: &str = "usage: inspect <video> [--device device.toml] [languages...]";
+const USAGE: &str = "usage: inspect <video> [--device <id or file.toml>] [languages...]";
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
@@ -16,8 +18,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut languages: Vec<String> = Vec::new();
     while let Some(arg) = args.next() {
         if arg == "--device" {
-            let file = args.next().ok_or(USAGE)?;
-            device = Some(toml::from_str(&std::fs::read_to_string(&file)?)?);
+            let arg = args.next().ok_or(USAGE)?;
+            device = Some(load_device(&arg)?);
         } else {
             languages.push(arg);
         }
@@ -114,4 +116,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     Ok(())
+}
+
+/// A catalog id, or a path to a profile file.
+fn load_device(arg: &str) -> Result<DeviceProfile, Box<dyn std::error::Error>> {
+    if arg.ends_with(".toml") {
+        return Ok(toml::from_str(&std::fs::read_to_string(arg)?)?);
+    }
+    match catalog::get(arg) {
+        Some(entry) => Ok(entry.profile.clone()),
+        None => {
+            let known: Vec<_> = catalog::ids().collect();
+            Err(format!("unknown device {arg:?}; known: {}", known.join(", ")).into())
+        }
+    }
 }

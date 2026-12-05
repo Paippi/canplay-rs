@@ -10,6 +10,7 @@
 //! - [`check`]: can a device play the file as it is? Compatible, remux or transcode, with reasons.
 //! - [`profile`]: describe what a playback device can handle (containers, codecs, levels,
 //!   resolution and frame-rate limits, subtitle support).
+//! - [`catalog`] (feature `catalog`): built-in profiles for known devices, e.g. `raspberry-pi-3`.
 //!
 //! The selection logic is pure: it works on a [`Probe`] value and never touches the file,
 //! so it can be tested against saved ffprobe output.
@@ -32,6 +33,8 @@
 //! # fn main() {}
 //! ```
 
+#[cfg(feature = "catalog")]
+pub mod catalog;
 pub mod check;
 pub mod lang;
 pub mod probe;
