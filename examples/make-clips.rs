@@ -597,8 +597,10 @@ fn render_checklist(
         s,
         "Play each clip on the device for its full length and fill in the **Result** column:\n\
          `ok`, `stutters`, `no picture`, `no sound`, `no subtitles` or `fails to open`.\n\
-         In Kodi, press `o` during playback to see the decoder (\"(HW)\" means hardware decoding)\n\
-         and the number of dropped frames.\n\n\
+         In Kodi, press `o` during playback to see the decoder (\"(HW)\" means hardware decoding),\n\
+         and Ctrl+Shift+O for the debug overlay with the number of dropped frames.\n\n\
+         With Kodi, `tools/kodi-play-clips.sh` can play the clips remotely one by one and write\n\
+         your results into this file.\n\n\
          **canplay expects** is what the current profile predicts. Where your result disagrees,\n\
          the profile needs fixing: a `compatible` clip that stutters means a limit is too high,\n\
          a `transcode` clip that plays fine means a limit is too low.\n"
