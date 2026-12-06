@@ -7,7 +7,8 @@
 //! A file only counts as compatible if the device would play it *the way the selection
 //! intends*: the chosen audio track must be the one the player picks, and the chosen
 //! subtitles must be shown. The player is assumed to play the audio track flagged
-//! default (or the first one), and to show the subtitle track flagged default.
+//! default (or the first one), and to show the subtitle track flagged default. An external
+//! subtitle file counts as shown when the device lists its format in `subtitles.sidecars`.
 //!
 //! Values a file doesn't report (often stream bitrates in MKV files, sometimes the codec
 //! profile) are not held against it; [`Report::notes`] lists what couldn't be checked.
@@ -60,6 +61,8 @@ pub enum SubtitleAction {
     Soft,
     /// Burn into the video (requires transcoding the video).
     Burn,
+    /// An external file the player loads by itself: keep it next to the video.
+    Sidecar,
 }
 
 /// How a problem can be fixed.
@@ -389,6 +392,11 @@ impl Checker {
         if opts.burn_subtitles {
             self.issues.push(burn(BurnReason::Requested));
             return SubtitleAction::Burn;
+        }
+        if matches!(pick.source, SubtitleSource::External { .. })
+            && SubtitleCodec::from_ffprobe(&format).is_some_and(|c| device.loads_sidecar(c))
+        {
+            return SubtitleAction::Sidecar;
         }
         if device.subtitles.soft.is_empty() {
             self.issues.push(burn(BurnReason::NoSoftSupport));
@@ -781,6 +789,52 @@ mod tests {
         assert_eq!(
             problems(&r),
             ["external subtitles Movie.en.srt must be muxed in (remux)"]
+        );
+    }
+
+    #[test]
+    fn players_that_load_sidecars() {
+        let p = mp4("", "");
+        let cars = find_sidecars("Movie.mp4", ["Movie.en.srt"]);
+        let opts = SelectOptions {
+            subtitle_languages: vec!["en".into()],
+            ..Default::default()
+        };
+        let sel = select(&p, &cars, &opts);
+        let mut device = pi3(r#""srt""#);
+        device.subtitles.sidecars = vec![SubtitleCodec::Subrip];
+
+        // the file stays next to the video: nothing to do
+        let r = check(&p, &sel, &device, &CheckOptions::default());
+        assert_eq!(
+            (r.verdict, r.subtitle),
+            (Verdict::Compatible, SubtitleAction::Sidecar)
+        );
+        assert!(r.issues.is_empty());
+
+        // even without soft subtitle support for embedded tracks
+        device.subtitles.soft.clear();
+        let r = check(&p, &sel, &device, &CheckOptions::default());
+        assert_eq!(r.subtitle, SubtitleAction::Sidecar);
+
+        // burning on request still wins
+        let r = check(
+            &p,
+            &sel,
+            &device,
+            &CheckOptions {
+                burn_subtitles: true,
+            },
+        );
+        assert_eq!(r.subtitle, SubtitleAction::Burn);
+
+        // a format the player doesn't load is muxed in as before
+        let ass = find_sidecars("Movie.mp4", ["Movie.en.ass"]);
+        let sel = select(&p, &ass, &opts);
+        let r = check(&p, &sel, &pi3(r#""srt", "ass""#), &CheckOptions::default());
+        assert_eq!(
+            (r.verdict, r.subtitle),
+            (Verdict::Remux, SubtitleAction::Soft)
         );
     }
 
