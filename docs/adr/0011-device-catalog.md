@@ -1,6 +1,6 @@
 # 0011. Built-in device catalog: curated entries for a device and its player
 
-- **Status:** Accepted
+- **Status:** Accepted; ids name the device and the player since ADR-0014
 - **Date:** 2026-12-05
 
 ## Context

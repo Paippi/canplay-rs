@@ -13,7 +13,7 @@ exclude = ["tests/media/"]
 default = ["ffprobe", "catalog"]
 # Run the ffprobe binary (std::process). Disable to use only the pure parsing/selection logic.
 ffprobe = []
-# Built-in device profiles (catalog/*.toml), e.g. "raspberry-pi-3".
+# Built-in device profiles (catalog/*.toml), e.g. "raspberry-pi-3+kodi".
 catalog = ["dep:toml"]
 
 [dependencies]

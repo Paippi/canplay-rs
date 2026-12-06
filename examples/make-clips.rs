@@ -1,6 +1,6 @@
 //! Generate test clips at the edges of a device profile, for checking it on the real device.
 //!
-//!   cargo run --example make-clips -- --device raspberry-pi-3 [--out clips] [--duration 20]
+//!   cargo run --example make-clips -- --device raspberry-pi-3+kodi [--out clips] [--duration 20]
 //!
 //! `--device` takes a catalog id or a profile file. For every limit in the profile the tool
 //! makes clips at the limit and just beyond it (resolution and frame-rate modes, H.264

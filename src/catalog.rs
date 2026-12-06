@@ -6,7 +6,7 @@
 //! and every entry lists the sources its limits come from.
 //!
 //! ```
-//! let pi = canplay::catalog::get("raspberry-pi-3").unwrap();
+//! let pi = canplay::catalog::get("raspberry-pi-3+kodi").unwrap();
 //! println!("{} with {}", pi.name, pi.player);
 //!
 //! // Adjust a copy for your own setup
@@ -24,7 +24,8 @@ use std::sync::OnceLock;
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CatalogEntry {
-    /// Stable identifier, e.g. `"raspberry-pi-3"`. Matches the file name.
+    /// Stable identifier naming the device and the player, e.g. `"raspberry-pi-3+kodi"`.
+    /// Matches the file name.
     pub id: String,
     /// Device name, e.g. `"Raspberry Pi 3"`.
     pub name: String,
@@ -40,8 +41,8 @@ pub struct CatalogEntry {
 
 /// The raw entries: (id, TOML). Every file in `catalog/` must be listed here; a test checks it.
 const ENTRIES: &[(&str, &str)] = &[(
-    "raspberry-pi-3",
-    include_str!("../catalog/raspberry-pi-3.toml"),
+    "raspberry-pi-3+kodi",
+    include_str!("../catalog/raspberry-pi-3+kodi.toml"),
 )];
 
 /// All entries, sorted by id.
@@ -97,8 +98,8 @@ mod tests {
             assert_eq!(e.id, *id, "id must match the file name");
             assert!(
                 e.id.chars()
-                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'),
-                "{id}: ids are lower-case kebab-case"
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '+'),
+                "{id}: ids are lower-case kebab-case, device and player joined by +"
             );
             assert!(!e.sources.is_empty(), "{id}: every entry needs sources");
             let p = &e.profile;
@@ -138,8 +139,8 @@ mod tests {
 
     #[test]
     fn lookup() {
-        assert!(get("raspberry-pi-3").is_some());
+        assert!(get("raspberry-pi-3+kodi").is_some());
         assert!(get("nonexistent").is_none());
-        assert!(ids().any(|i| i == "raspberry-pi-3"));
+        assert!(ids().any(|i| i == "raspberry-pi-3+kodi"));
     }
 }

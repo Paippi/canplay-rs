@@ -4,8 +4,8 @@
 # Entries are conservative: a limit is listed only as high as the sources support.
 # Override single values in your own profile if your setup is known to handle more.
 
-id = "raspberry-pi-3"
-name = "Raspberry Pi 3"
+id = "raspberry-pi-3+kodi"
+name = "Raspberry Pi 3 with Kodi"
 player = "Kodi 19+ (LibreELEC 10+, Raspberry Pi OS)"
 sources = [
   # BCM2837 / VideoCore IV: hardware H.264 High profile decode up to 1080p30
@@ -18,7 +18,7 @@ sources = [
   # Test clips from examples/make-clips played on the device; results in the linked file
   # Kodi loads subtitle files named after the video (Movie.srt, Movie.en.srt, .ssa...)
   "https://kodi.wiki/view/Subtitles",
-  "tested: Kodi 20.5 on Raspberry Pi OS (kernel 6.12), Raspberry Pi 3 Model B+, 2026-12-06 (catalog/tests/raspberry-pi-3-2026-12-06.md)",
+  "tested: Kodi 20.5 on Raspberry Pi OS (kernel 6.12), Raspberry Pi 3 Model B+, 2026-12-06 (catalog/tests/raspberry-pi-3+kodi-2026-12-06.md)",
 ]
 notes = """
 Tested with generated clips (see sources): H.264 Constrained Baseline/Main/High at \
