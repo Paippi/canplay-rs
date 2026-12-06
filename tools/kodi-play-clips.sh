@@ -5,9 +5,8 @@
 #   tools/kodi-play-clips.sh <local clips dir> <clips dir as Kodi sees it>
 #   tools/kodi-play-clips.sh clips smb://server/videos/clips
 #
-# Kodi setup: Settings > Services > Control > "Allow remote control via HTTP" (port 8080),
-# and add the clips folder as a video source (Videos > Files > Add videos), because Kodi's
-# remote interface only opens files inside its sources.
+# Kodi setup: Settings > Services > Control > "Allow remote control via HTTP" (port 8080).
+# The second argument must be a full path Kodi can read (no ~), e.g. /home/pi/clips.
 # Environment: KODI_HOST (default raspberrypi:8080), KODI_AUTH (user:password, default "kodi:").
 #
 # For each clip without a result, the clip starts on the TV and you're asked for the result.
@@ -37,7 +36,7 @@ rpc() {
 }
 play() {
   rpc Player.Open "{\"item\":{\"file\":\"$REMOTE/$1\"}}" ||
-    echo "  (Kodi only opens files inside its sources: add $REMOTE as a video source in Kodi)" >&2
+    echo "  (\"Invalid params\" usually means Kodi can't find the file: check the path $REMOTE/$1)" >&2
 }
 action() { rpc Input.ExecuteAction "{\"action\":\"$1\"}" || true; }
 
