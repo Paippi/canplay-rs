@@ -27,7 +27,7 @@ play fine. 1080p60, 4K, 10-bit H.264 and HEVC (software decoded) don't.
 max_level is 4.2. What the decoder can't handle is the reference frames higher levels \
 allow: 1080p30 with 13 reference frames (level 5.0) gave a corrupted green picture, and \
 with 16 (level 5.1) no picture at all, while level 4.2's maximums, 4 reference frames at \
-1080p and 9 at 720p, play fine. A file labelled level 5.x but using few reference frames \
+1080p30 and 9 at 720p30 and 720p60, play fine. A file labelled level 5.x but using few reference frames \
 does play, but ffprobe doesn't report the reference frame count, so the level label is \
 the only safe signal.
 

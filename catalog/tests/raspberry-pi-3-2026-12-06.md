@@ -18,7 +18,7 @@
 | `video-h264-main-1920x1080p30.mkv` | H.264 profile Main | compatible | ok |  |
 | `video-h264-high10-10bit-1920x1080p30.mkv` | h264 10-bit (above max_bit_depth 8) | transcode: h264 profile High 10 is not supported; 10-bit video, device supports 8-bit | stutters | really bad stutter |
 | `video-mpeg4-1920x1080p30.mkv` | mpeg4 mode limit | compatible | ok |  |
-| `video-mpeg4-1920x1080p60.mkv` | mpeg4 frame rate above the mode | transcode: 1920x1080 at 60.000 fps exceeds the device's limits | stutters | smooth but only ~30 fps, hardware decoded |
+| `video-mpeg4-1920x1080p60.mkv` | mpeg4 frame rate above the mode | transcode: 1920x1080 at 60.000 fps exceeds the device's limits | stutters | hardware decoded but too slow: looks fairly smooth, yet the video falls behind and the audio ends when the video shows 16 s of 20 (about 48 fps) |
 | `video-mpeg4-3840x2160p30.mkv` | mpeg4 resolution above every mode | transcode: 3840x2160 at 30.000 fps exceeds the device's limits | no picture |  |
 | `video-hevc-1920x1080p30.mkv` | hevc, not in the profile | transcode: video codec hevc is not supported | stutters | software decoded |
 | `audio-aac-6ch.mkv` | audio aac 6 channels | compatible | ok |  |
@@ -55,6 +55,7 @@ using what level 5.0 allows. Clips using the most reference frames each level al
 | `video-h264-high-L5.1-ref16-1920x1080p30.mkv` | level 5.1, 16 reference frames | no picture | sound only, Kodi's menu stays on screen |
 | `video-h264-high-L4.2-ref4-1920x1080p30.mkv` | level 4.2, 4 reference frames (its 1080p maximum) | ok |  |
 | `video-h264-high-L4.2-ref9-1280x720p30.mkv` | level 4.2, 9 reference frames (its 720p maximum) | ok |  |
+| `video-h264-high-L4.2-ref9-1280x720p60.mkv` | level 4.2, 9 reference frames at 720p60 (both limits at once) | ok | no visible stutter; Kodi's GUI render speed showed ~36 fps, as with the 1-reference-frame 720p60 clip |
 
 ## Outcome
 
