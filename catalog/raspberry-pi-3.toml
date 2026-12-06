@@ -15,15 +15,28 @@ sources = [
   "https://lore.kernel.org/linux-media/20240303152635.2762696-14-maarten@rmail.be/",
   # No hardware HEVC; software HEVC on Pi 3 is poor since Kodi 19 / LibreELEC 10
   "https://wiki.libreelec.tv/hardware/raspberry-pi",
+  # Test clips from examples/make-clips played on the device; results in the linked file
+  "tested: Kodi 20.5 on Raspberry Pi OS (kernel 6.12), Raspberry Pi 3 Model B+, 2026-12-06 (catalog/tests/raspberry-pi-3-2026-12-06.md)",
 ]
 notes = """
+Tested with generated clips (see sources): H.264 Constrained Baseline/Main/High at \
+1080p30 and 720p60, MPEG-4 at 1080p30 (hardware decoded), every listed audio codec in \
+5.1 (stereo for MP3 and MP2), SRT, ASS and mov_text subtitles, and all four containers \
+play fine. 1080p60, 4K, 10-bit H.264 and HEVC (software decoded) don't.
+
+max_level is 4.2. What the decoder can't handle is the reference frames higher levels \
+allow: 1080p30 with 13 reference frames (level 5.0) gave a corrupted green picture, and \
+with 16 (level 5.1) no picture at all, while level 4.2's maximums, 4 reference frames at \
+1080p30 and 9 at 720p30 and 720p60, play fine. A file labelled level 5.x but using few reference frames \
+does play, but ffprobe doesn't report the reference frame count, so the level label is \
+the only safe signal.
+
 HEVC is left out: the Pi 3 has no HEVC hardware, and since Kodi 19 software decoding \
 handles only low-bitrate 1080p at best. MPEG-2 and VC-1 need a codec licence and are \
 left out; add them in your own profile if your Pi has one. Audio is decoded in software \
-by Kodi (or passed through over HDMI), so common audio codecs are listed without \
-channel limits; Kodi downmixes to the output. The audio list reflects Kodi's FFmpeg-based \
-software decoding rather than a separate source. 720p60 is listed because it needs less \
-decoding throughput than 1080p30.
+by Kodi (or passed through over HDMI), so audio codecs are listed without channel \
+limits; Kodi downmixes to the output. PGS and DVD subtitles are listed because Kodi \
+supports them, but are untested.
 """
 
 [profile]

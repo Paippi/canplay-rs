@@ -230,7 +230,7 @@ fn plan(p: &DeviceProfile, enc: &[String]) -> (Vec<Clip>, Vec<String>) {
                         level: Some(max),
                         ..at(w, h, fps)
                     },
-                    format!("H.264 level {max} (the maximum)"),
+                    format!("H.264 level {max} (the maximum, with its most reference frames)"),
                 );
                 if let Some(next) = next_h264_level(max) {
                     video(
@@ -238,7 +238,9 @@ fn plan(p: &DeviceProfile, enc: &[String]) -> (Vec<Clip>, Vec<String>) {
                             level: Some(next),
                             ..at(w, h, fps)
                         },
-                        format!("H.264 level {next} (above the maximum)"),
+                        format!(
+                            "H.264 level {next} (above the maximum, with its most reference frames)"
+                        ),
                     );
                 }
             }
@@ -376,6 +378,9 @@ fn video_name(v: &VideoSpec) -> String {
     if let Some(l) = v.level {
         write!(name, "-L{l}").unwrap();
     }
+    if let Some(r) = level_refs(v) {
+        write!(name, "-ref{r}").unwrap();
+    }
     if v.ten_bit {
         name.push_str("-10bit");
     }
@@ -410,6 +415,29 @@ fn next_h264_level(l: Level) -> Option<Level> {
         .iter()
         .map(|&(major, minor)| Level { major, minor })
         .find(|x| *x > l)
+}
+
+/// For clips that test an H.264 level: the most reference frames the level allows at the
+/// clip's size, so the clip uses what the level permits and not only its label (x264's
+/// fast presets use a single reference frame). From the level's MaxDpbMbs (H.264 Table A-1).
+fn level_refs(v: &VideoSpec) -> Option<u32> {
+    let l = v.level.filter(|_| v.codec == VideoCodec::H264)?;
+    let max_dpb_mbs: u32 = match (l.major, l.minor) {
+        (1, 0) => 396,
+        (1, 1) => 900,
+        (1, 2) | (1, 3) | (2, 0) => 2376,
+        (2, 1) => 4752,
+        (2, 2) | (3, 0) => 8100,
+        (3, 1) => 18000,
+        (3, 2) => 20480,
+        (4, 0) | (4, 1) => 32768,
+        (4, 2) => 34816,
+        (5, 0) => 110400,
+        (5, 1) | (5, 2) => 184320,
+        _ => 696320,
+    };
+    let frame_mbs = v.width.div_ceil(16) * v.height.div_ceil(16);
+    Some((max_dpb_mbs / frame_mbs).clamp(1, 16))
 }
 
 fn x264_profile(name: &str) -> Option<&'static str> {
@@ -500,6 +528,9 @@ fn encode(clip: &Clip, path: &Path, srt: &Path, duration: u32) -> Result<(), Str
             }
             if let Some(l) = v.level {
                 cmd.args(["-level:v", &l.to_string()]);
+            }
+            if let Some(r) = level_refs(v) {
+                cmd.args(["-refs", &r.to_string()]);
             }
         }
         VideoCodec::Hevc => {
