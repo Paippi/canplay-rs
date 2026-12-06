@@ -41,8 +41,24 @@
 
 Not generated: PGS and DVD subtitles (bitmap formats).
 
+## Reference frame follow-up
+
+The level 5.0 clip above playing fine turned out to be misleading: x264's `veryfast`
+preset uses a single reference frame, so the clip carried the level 5.0 label without
+using what level 5.0 allows. Clips using the most reference frames each level allows
+(`-refs`, checked in x264's embedded settings) were made by hand and played the same way:
+
+| Clip | Tests | Result | Notes |
+|---|---|---|---|
+| `video-h264-high-L5.0-1920x1080p30.mkv` (rechecked) | level 5.0 label, 1 reference frame | ok | hardware decoded, ~30 fps |
+| `video-h264-high-L5.0-ref13-1920x1080p30.mkv` | level 5.0, 13 reference frames | no picture | mostly green with flickering garbage; frame rate normal |
+| `video-h264-high-L5.1-ref16-1920x1080p30.mkv` | level 5.1, 16 reference frames | no picture | sound only, Kodi's menu stays on screen |
+| `video-h264-high-L4.2-ref4-1920x1080p30.mkv` | level 4.2, 4 reference frames (its 1080p maximum) | ok |  |
+| `video-h264-high-L4.2-ref9-1280x720p30.mkv` | level 4.2, 9 reference frames (its 720p maximum) | ok |  |
+
 ## Outcome
 
-Every clip expected to play did; every clip beyond the profile's limits failed, except
-`video-h264-high-L5.0-1920x1080p30.mkv`, which played fine. `max_level` was raised from
-4.2 to 5.0 as a result.
+Every clip expected to play did, and every clip beyond the profile's limits failed. The
+level 5.0 label alone plays, but level 5.0's reference frames don't, and since ffprobe
+doesn't report the reference frame count, `max_level` stays at 4.2. `make-clips` now
+generates its level clips with the most reference frames the level allows.
