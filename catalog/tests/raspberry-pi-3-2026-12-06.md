@@ -41,6 +41,9 @@
 
 Not generated: PGS and DVD subtitles (bitmap formats).
 
+Kodi's player info showed hardware decoding ("(HW)") for the H.264 and MPEG-4 clips, and
+software decoding for HEVC.
+
 ## Reference frame follow-up
 
 The level 5.0 clip above playing fine turned out to be misleading: x264's `veryfast`
