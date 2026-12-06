@@ -5,7 +5,9 @@
 #   tools/kodi-play-clips.sh <local clips dir> <clips dir as Kodi sees it>
 #   tools/kodi-play-clips.sh clips smb://server/videos/clips
 #
-# Kodi setup: Settings > Services > Control > "Allow remote control via HTTP" (port 8080).
+# Kodi setup: Settings > Services > Control > "Allow remote control via HTTP" (port 8080),
+# and add the clips folder as a video source (Videos > Files > Add videos), because Kodi's
+# remote interface only opens files inside its sources.
 # Environment: KODI_HOST (default raspberrypi:8080), KODI_AUTH (user:password, default "kodi:").
 #
 # For each clip without a result, the clip starts on the TV and you're asked for the result.
@@ -21,13 +23,23 @@ AUTH=${KODI_AUTH:-kodi:}
 CHECKLIST="$CLIPS/CHECKLIST.md"
 [[ -f "$CHECKLIST" ]] || { echo "no $CHECKLIST, run make-clips first" >&2; exit 1; }
 
+# Call a JSON-RPC method. Kodi reports errors inside an HTTP 200 response, so the body is
+# checked too; errors are printed and make the call fail.
 rpc() {
-  curl -sf -u "$AUTH" -H 'Content-Type: application/json' \
+  local response
+  response=$(curl -sf -u "$AUTH" -H 'Content-Type: application/json' \
     -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$1\",\"params\":${2:-{\}}}" \
-    "http://$HOST/jsonrpc" >/dev/null
+    "http://$HOST/jsonrpc") || return 1
+  if [[ "$response" == *'"error"'* ]]; then
+    echo "  Kodi: $1 failed: $response" >&2
+    return 1
+  fi
 }
-play()   { rpc Player.Open "{\"item\":{\"file\":\"$REMOTE/$1\"}}"; }
-action() { rpc Input.ExecuteAction "{\"action\":\"$1\"}"; }
+play() {
+  rpc Player.Open "{\"item\":{\"file\":\"$REMOTE/$1\"}}" ||
+    echo "  (Kodi only opens files inside its sources: add $REMOTE as a video source in Kodi)" >&2
+}
+action() { rpc Input.ExecuteAction "{\"action\":\"$1\"}" || true; }
 
 rpc JSONRPC.Ping || { echo "can't reach Kodi at $HOST (check KODI_HOST, KODI_AUTH and the HTTP control setting)" >&2; exit 1; }
 
