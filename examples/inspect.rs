@@ -3,7 +3,7 @@
 //!
 //!   cargo run --example inspect -- Movie.mkv [--device <id or file.toml>] [languages, default: en]
 //!
-//! `--device` takes a catalog id (`raspberry-pi-3`) or a profile file.
+//! `--device` takes a catalog id (`raspberry-pi-3+kodi`) or a profile file.
 
 use canplay::profile::DeviceProfile;
 use canplay::*;

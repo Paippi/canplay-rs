@@ -20,5 +20,8 @@ free number, and add it to the list below.
 | [0008](0008-generated-sample-media.md) | Generate sample media with a script instead of committing it | Accepted |
 | [0009](0009-device-profiles-describe-capabilities-only.md) | Device profiles describe capabilities only | Accepted |
 | [0010](0010-compatibility-check-verdicts.md) | Compatibility check: verdicts, actions and player assumptions | Accepted |
-| [0011](0011-device-catalog.md) | Built-in device catalog: curated entries for a device and its player | Accepted |
+| [0011](0011-device-catalog.md) | Built-in device catalog: curated entries for a device and its player | Accepted, ids per 0014 |
 | [0012](0012-verify-profiles-with-generated-clips.md) | Verify device profiles with clips generated from the profile | Accepted |
+| [0013](0013-players-loading-subtitle-files.md) | Players that load subtitle files by themselves | Accepted |
+| [0014](0014-catalog-ids-name-device-and-player.md) | Catalog ids name the device and the player | Accepted |
+| [0015](0015-split-devices-and-players.md) | Separate device, player and pairing entries in the catalog | Proposed |

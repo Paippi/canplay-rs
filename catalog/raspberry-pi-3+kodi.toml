@@ -4,8 +4,8 @@
 # Entries are conservative: a limit is listed only as high as the sources support.
 # Override single values in your own profile if your setup is known to handle more.
 
-id = "raspberry-pi-3"
-name = "Raspberry Pi 3"
+id = "raspberry-pi-3+kodi"
+name = "Raspberry Pi 3 with Kodi"
 player = "Kodi 19+ (LibreELEC 10+, Raspberry Pi OS)"
 sources = [
   # BCM2837 / VideoCore IV: hardware H.264 High profile decode up to 1080p30
@@ -16,7 +16,9 @@ sources = [
   # No hardware HEVC; software HEVC on Pi 3 is poor since Kodi 19 / LibreELEC 10
   "https://wiki.libreelec.tv/hardware/raspberry-pi",
   # Test clips from examples/make-clips played on the device; results in the linked file
-  "tested: Kodi 20.5 on Raspberry Pi OS (kernel 6.12), Raspberry Pi 3 Model B+, 2026-12-06 (catalog/tests/raspberry-pi-3-2026-12-06.md)",
+  # Kodi loads subtitle files named after the video (Movie.srt, Movie.en.srt, .ssa...)
+  "https://kodi.wiki/view/Subtitles",
+  "tested: Kodi 20.5 on Raspberry Pi OS (kernel 6.12), Raspberry Pi 3 Model B+, 2026-12-06 (catalog/tests/raspberry-pi-3+kodi-2026-12-06.md)",
 ]
 notes = """
 Tested with generated clips (see sources): H.264 Constrained Baseline/Main/High at \
@@ -36,7 +38,8 @@ handles only low-bitrate 1080p at best. MPEG-2 and VC-1 need a codec licence and
 left out; add them in your own profile if your Pi has one. Audio is decoded in software \
 by Kodi (or passed through over HDMI), so audio codecs are listed without channel \
 limits; Kodi downmixes to the output. PGS and DVD subtitles are listed because Kodi \
-supports them, but are untested.
+supports them, but are untested. Kodi loads SRT and ASS subtitle files next to the \
+video by itself (listed as sidecars); not yet tested on the device.
 """
 
 [profile]
@@ -91,3 +94,5 @@ codec = "pcm"
 [profile.subtitles]
 # Formats Kodi shows as selectable tracks
 soft = ["subrip", "ass", "mov_text", "pgs", "dvdsub"]
+# Formats Kodi loads from a file next to the video (Movie.en.srt)
+sidecars = ["subrip", "ass"]

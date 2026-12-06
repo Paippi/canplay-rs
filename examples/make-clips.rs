@@ -1,6 +1,6 @@
 //! Generate test clips at the edges of a device profile, for checking it on the real device.
 //!
-//!   cargo run --example make-clips -- --device raspberry-pi-3 [--out clips] [--duration 20]
+//!   cargo run --example make-clips -- --device raspberry-pi-3+kodi [--out clips] [--duration 20]
 //!
 //! `--device` takes a catalog id or a profile file. For every limit in the profile the tool
 //! makes clips at the limit and just beyond it (resolution and frame-rate modes, H.264
@@ -32,6 +32,9 @@ struct Clip {
     video: VideoSpec,
     audio: AudioSpec,
     subtitle: Option<SubtitleCodec>,
+    /// A subtitle file to write next to the clip (`<name>.en.<ext>`), for players that load
+    /// subtitle files by themselves.
+    sidecar: Option<SubtitleCodec>,
 }
 
 #[derive(Clone)]
@@ -84,10 +87,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             skipped.push(format!("{}: ffmpeg failed: {e}", clip.file));
             continue;
         }
+        let mut sidecars = Vec::new();
+        if let Some(s) = clip.sidecar {
+            if let Err(e) = write_sidecar(s, &path, &srt) {
+                skipped.push(format!("{}: can't write its subtitle file: {e}", clip.file));
+                continue;
+            }
+            let siblings: Vec<String> = std::fs::read_dir(&out)?
+                .filter_map(|e| e.ok()?.file_name().into_string().ok())
+                .collect();
+            sidecars = find_sidecars(&clip.file, siblings.iter().map(String::as_str));
+        }
         let probe = Probe::run(&path)?;
         let report = check(
             &probe,
-            &select(&probe, &[], &opts),
+            &select(&probe, &sidecars, &opts),
             &profile,
             &CheckOptions::default(),
         );
@@ -192,6 +206,7 @@ fn plan(p: &DeviceProfile, enc: &[String]) -> (Vec<Clip>, Vec<String>) {
                     video: spec,
                     audio: base_audio,
                     subtitle: None,
+                    sidecar: None,
                 }),
             }
         };
@@ -288,6 +303,7 @@ fn plan(p: &DeviceProfile, enc: &[String]) -> (Vec<Clip>, Vec<String>) {
                 video: spec,
                 audio: base_audio,
                 subtitle: None,
+                sidecar: None,
             });
             break;
         }
@@ -314,6 +330,7 @@ fn plan(p: &DeviceProfile, enc: &[String]) -> (Vec<Clip>, Vec<String>) {
                     channels,
                 },
                 subtitle: None,
+                sidecar: None,
             });
         };
         add(channels, format!("audio {} {channels} channels", a.codec));
@@ -336,10 +353,28 @@ fn plan(p: &DeviceProfile, enc: &[String]) -> (Vec<Clip>, Vec<String>) {
                 video: base.clone(),
                 audio: base_audio,
                 subtitle: Some(*s),
+                sidecar: None,
             }),
             None => skipped.push(format!(
                 "subtitle {s}: bitmap format, test with a real file"
             )),
+        }
+    }
+
+    // --- Subtitle files the player loads by itself
+    for s in &p.subtitles.sidecars {
+        match sidecar_extension(*s) {
+            Some(_) => clips.push(Clip {
+                file: format!("sidecar-{s}.mkv"),
+                tests: format!(
+                    "subtitle file {s} next to the video (shown without turning subtitles on? note it)"
+                ),
+                video: base.clone(),
+                audio: base_audio,
+                subtitle: None,
+                sidecar: Some(*s),
+            }),
+            None => skipped.push(format!("sidecar {s}: can't be generated, test with a real file")),
         }
     }
 
@@ -364,6 +399,7 @@ fn plan(p: &DeviceProfile, enc: &[String]) -> (Vec<Clip>, Vec<String>) {
             video: base.clone(),
             audio,
             subtitle: None,
+            sidecar: None,
         });
     }
 
@@ -583,6 +619,35 @@ fn encode(clip: &Clip, path: &Path, srt: &Path, duration: u32) -> Result<(), Str
             .last()
             .unwrap_or("")
             .to_owned())
+    }
+}
+
+/// File extension for a subtitle format written as a sidecar; `None` for formats that
+/// can't be generated from text.
+fn sidecar_extension(s: SubtitleCodec) -> Option<&'static str> {
+    match s {
+        SubtitleCodec::Subrip => Some("srt"),
+        SubtitleCodec::Ass => Some("ass"),
+        SubtitleCodec::WebVtt => Some("vtt"),
+        _ => None,
+    }
+}
+
+/// Write `<clip>.en.<ext>` next to the clip, converted from the generated subtitles.
+fn write_sidecar(s: SubtitleCodec, clip: &Path, srt: &Path) -> Result<(), String> {
+    let ext = sidecar_extension(s).ok_or("format can't be generated")?;
+    let target = clip.with_extension(format!("en.{ext}"));
+    let out = Command::new("ffmpeg")
+        .args(["-hide_banner", "-v", "error", "-y", "-i"])
+        .arg(srt)
+        .arg(&target)
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| e.to_string())?;
+    if out.status.success() {
+        Ok(())
+    } else {
+        Err(String::from_utf8_lossy(&out.stderr).trim().to_owned())
     }
 }
 
