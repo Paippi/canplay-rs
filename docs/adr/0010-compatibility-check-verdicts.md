@@ -1,6 +1,6 @@
 # 0010. Compatibility check: verdicts, actions and player assumptions
 
-- **Status:** Accepted
+- **Status:** Accepted; subtitle files loaded by the player are covered by ADR-0013
 - **Date:** 2026-12-05
 
 ## Context

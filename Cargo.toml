@@ -1,6 +1,6 @@
 [package]
 name = "canplay"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Probe video files and pick the right audio and subtitle tracks for playback on a target device"

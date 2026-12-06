@@ -105,6 +105,11 @@ pub struct SubtitleSupport {
     /// subtitles only work when burned into the video.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub soft: Vec<SubtitleCodec>,
+    /// Formats the player loads by itself from a file next to the video
+    /// (`Movie.en.srt` beside `Movie.mp4`). Such files can stay external instead of being
+    /// muxed into the video. Empty (the default) means external files aren't loaded.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sidecars: Vec<SubtitleCodec>,
 }
 
 // --- Codecs and containers -----------------------------------------------------------
@@ -182,7 +187,7 @@ codec_enum! {
         Subrip = "subrip" | "srt"; ffprobe "subrip" | "srt",
         Ass = "ass" | "ssa"; ffprobe "ass" | "ssa",
         MovText = "mov_text"; ffprobe "mov_text",
-        WebVtt = "webvtt"; ffprobe "webvtt",
+        WebVtt = "webvtt"; ffprobe "webvtt" | "vtt",
         Pgs = "pgs" | "hdmv_pgs_subtitle"; ffprobe "hdmv_pgs_subtitle",
         DvdSub = "dvdsub" | "dvd_subtitle"; ffprobe "dvd_subtitle",
         DvbSub = "dvbsub" | "dvb_subtitle"; ffprobe "dvb_subtitle",
@@ -382,6 +387,11 @@ impl DeviceProfile {
 
     pub fn supports_soft_subtitle(&self, codec: SubtitleCodec) -> bool {
         self.subtitles.soft.contains(&codec)
+    }
+
+    /// Whether the player loads subtitle files of this format next to the video.
+    pub fn loads_sidecar(&self, codec: SubtitleCodec) -> bool {
+        self.subtitles.sidecars.contains(&codec)
     }
 }
 
