@@ -15,15 +15,25 @@ sources = [
   "https://lore.kernel.org/linux-media/20240303152635.2762696-14-maarten@rmail.be/",
   # No hardware HEVC; software HEVC on Pi 3 is poor since Kodi 19 / LibreELEC 10
   "https://wiki.libreelec.tv/hardware/raspberry-pi",
+  # Test clips from examples/make-clips played on the device; results in the linked file
+  "tested: Kodi 20.5 on Raspberry Pi OS (kernel 6.12), Raspberry Pi 3 Model B+, 2026-12-06 (catalog/tests/raspberry-pi-3-2026-12-06.md)",
 ]
 notes = """
+Tested with generated clips (see sources): H.264 Constrained Baseline/Main/High at \
+1080p30 and 720p60, MPEG-4 at 1080p30 (hardware decoded), every listed audio codec in \
+5.1 (stereo for MP3 and MP2), SRT, ASS and mov_text subtitles, and all four containers \
+play fine. 1080p60, 4K, 10-bit H.264 and HEVC (software decoded) don't.
+
+max_level is 5.0 because a 1080p30 clip labelled level 5.0 played fine: the decoder \
+doesn't reject files by their level label. The clip didn't use level 5 features such as \
+16 reference frames, so files that do (common in anime encodes) are untested.
+
 HEVC is left out: the Pi 3 has no HEVC hardware, and since Kodi 19 software decoding \
 handles only low-bitrate 1080p at best. MPEG-2 and VC-1 need a codec licence and are \
 left out; add them in your own profile if your Pi has one. Audio is decoded in software \
-by Kodi (or passed through over HDMI), so common audio codecs are listed without \
-channel limits; Kodi downmixes to the output. The audio list reflects Kodi's FFmpeg-based \
-software decoding rather than a separate source. 720p60 is listed because it needs less \
-decoding throughput than 1080p30.
+by Kodi (or passed through over HDMI), so audio codecs are listed without channel \
+limits; Kodi downmixes to the output. PGS and DVD subtitles are listed because Kodi \
+supports them, but are untested.
 """
 
 [profile]
@@ -33,7 +43,7 @@ containers = ["mp4", "mkv", "mpegts", "avi"]
 [[profile.video]]
 codec = "h264"
 profiles = ["Constrained Baseline", "Baseline", "Main", "High"]
-max_level = "4.2"
+max_level = "5.0"
 max_bit_depth = 8
 modes = [
   { max_width = 1920, max_height = 1080, max_fps = 30 },
