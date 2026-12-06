@@ -42,6 +42,9 @@ action() { rpc Input.ExecuteAction "{\"action\":\"$1\"}" || true; }
 
 rpc JSONRPC.Ping || { echo "can't reach Kodi at $HOST (check KODI_HOST, KODI_AUTH and the HTTP control setting)" >&2; exit 1; }
 
+# Field N of a checklist row, without surrounding spaces. (Not xargs: it breaks on quotes.)
+column_of() { cut -d'|' -f"$2" <<<"$1" | sed 's/^ *//; s/ *$//'; }
+
 # Rows look like: | `file` | tests | canplay expects | Result | Notes |
 mapfile -t files < <(grep -o '^| `[^`]*`' "$CHECKLIST" | cut -d'`' -f2)
 first=1
@@ -51,8 +54,8 @@ for f in "${files[@]}"; do
 
   echo
   echo "▶ $f"
-  echo "  tests:  $(cut -d'|' -f3 <<<"$row" | xargs)"
-  echo "  expect: $(cut -d'|' -f4 <<<"$row" | xargs)"
+  echo "  tests:  $(column_of "$row" 3)"
+  echo "  expect: $(column_of "$row" 4)"
   play "$f"
   if (( first )); then sleep 2; action playerprocessinfo; first=0; fi
 
